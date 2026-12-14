@@ -80,5 +80,4 @@ set(gca,'position',[axpos(1) axpos(2)+0.15 axpos(3) axpos(4)-0.17])
 
 set(gcf,'Units','inches')
 set(gcf,'Position',[1 1 5 5])
-exportgraphics(gcf,"/" + "Figure1_EddySchematic.png",Resolution=500)
-%exportgraphics(gcf,figureFolder + "/" + "Figure1_EddySchematic.png",Resolution=500)
+exportgraphics(gcf,figureFolder + "/" + "Figure1_EddySchematic.png",Resolution=500)

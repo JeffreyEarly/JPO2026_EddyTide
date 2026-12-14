@@ -47,7 +47,7 @@ inertial_flux(iFlux).name = "damping";
 inertial_flux(iFlux).fancyName = "damping";
 inertial_flux(iFlux).te_gmda = d1.te_gmda;% + d2.te_gmda;
 inertial_flux(iFlux).ke_g = d1.ke_g;% + d2.ke_g;
-inertial_flux(iFlux).pe_g = d1.te_gmda;% + d2.pe_g;
+inertial_flux(iFlux).pe_g = d1.pe_g;% + d2.pe_g;
 
 %%
 gem12_modified = [0.4660    0.6740    0.1880

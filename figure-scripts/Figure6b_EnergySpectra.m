@@ -194,7 +194,7 @@ cb.Label.String = 'Log_{10} Energy Density (m^3 s^{-2})';
 
 set(gcf,'Units','inches')
 set(gcf,'Position',[1 1 10 4.72])
-%exportgraphics(gcf,figureFolder + "/" + "Figure6_EnergySpectra_v2.png",Resolution=500)
+exportgraphics(gcf,figureFolder + "/" + "Figure6_EnergySpectra_v2.png",Resolution=500)
 
 % %MakeEnergySpectra
 % 

@@ -7,19 +7,23 @@ function diagnosticsFiles = CreateEddyTideDiagnostics(options)
 %
 % - Declaration: diagnosticsFiles = CreateEddyTideDiagnostics(options)
 % - Parameter outputDirectory: folder containing model output, default repository `model-output`
+% - Parameter includeShiftedRun: also process the unforced half-wavelength shift experiment, default `false`
 % - Returns diagnosticsFiles: generated diagnostics NetCDF file paths
 arguments (Input)
     options.outputDirectory (1,1) string = defaultOutputDirectory()
+    options.includeShiftedRun (1,1) logical = false
 end
 arguments (Output)
-    diagnosticsFiles (3,1) string
+    diagnosticsFiles (:,1) string
 end
 
 simulationFiles = [
     "bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy.nc"
     "bottom-generated-tide-forced-const-N-5cms-wave-10cms-eddy.nc"
-    "bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy-shift-50.nc"
 ];
+if options.includeShiftedRun
+    simulationFiles(end+1,1) = "bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy-shift-50.nc";
+end
 diagnosticsFiles = strings(size(simulationFiles));
 
 for iFile = 1:numel(simulationFiles)

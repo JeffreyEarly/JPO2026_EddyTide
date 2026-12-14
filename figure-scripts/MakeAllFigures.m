@@ -1,5 +1,5 @@
 function MakeAllFigures(options)
-% Build all manuscript figures and Table 1 from eddy-tide model output.
+% Build all manuscript figures and print both RMS flux tables.
 %
 % - Declaration: MakeAllFigures(options)
 % - Parameter figureDataDir: folder containing model output and diagnostics, default repository `model-output`
@@ -13,14 +13,22 @@ figureDataDir = options.figureDataDir; %#ok<NASGU>
 figureFolder = options.figureFolder; %#ok<NASGU>
 
 Figure1_EddySchematic
-Figure2_TidalForcingScatter
+Figure2_TidalForcingScatter_IntFreq
 Figure3_EddySnapshots
 Figure4_EnergyTimeSeries
 Figure5_EnergyDepthEvolution
 Figure6b_EnergySpectra
 Figure7_EnergyFluxTimeSeries
 Figure8_FluxSpectra
+
+figureSimulationType = "Unforced";
+disp("Table 1 (" + figureSimulationType + ")")
+Table1_EnergyFluxRMS
+
 Figure9_EnergyTimeSeries_a
+
+figureSimulationType = "Forced";
+disp("Table 2 (" + figureSimulationType + ")")
 Table1_EnergyFluxRMS
 
 end

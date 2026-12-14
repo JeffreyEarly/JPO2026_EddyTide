@@ -49,6 +49,7 @@ function [model,wvt,filename] = EddyTideSimulationMinimal(options)
 % - Parameter outputInterval: NetCDF output interval in seconds, default `86400/4`
 % - Parameter shouldOverwriteExisting: overwrite existing output instead of restarting it, default `false`
 % - Parameter outputDirectory: output folder, default repository `model-output`
+% - Parameter tideBeamShiftFraction: beam shift as a fraction of the mode-one wavelength, default `0`
 % - Returns model: integrated `WVModel`
 % - Returns wvt: initialized `WVTransformConstantStratification`
 % - Returns filename: generated NetCDF output filename
@@ -173,13 +174,18 @@ wvt.A0(wvt.Kh > svv.k_damp) = 0;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 if isForced
-    filename = sprintf("bottom-generated-tide-forced-const-N-%dcms-wave-%dcms-eddy-shift-%d.nc",round(100*u0_wave),round(100*U),round(100*options.tideBeamShiftFraction));
+    runType = "forced";
     force = WVFixedAmplitudeForcing(wvt,name="M2-tidal-forcing");
     force.setWaveForcingCoefficients(wvt.Ap,wvt.Am);
     wvt.addForcing(force);
 else
-    filename = sprintf("bottom-generated-tide-unforced-const-N-%dcms-wave-%dcms-eddy-shift-%d.nc",round(100*u0_wave),round(100*U),round(100*options.tideBeamShiftFraction));
+    runType = "unforced";
 end
+shiftSuffix = "";
+if options.tideBeamShiftFraction ~= 0
+    shiftSuffix = sprintf("-shift-%d",round(100*options.tideBeamShiftFraction));
+end
+filename = sprintf("bottom-generated-tide-%s-const-N-%dcms-wave-%dcms-eddy%s.nc",runType,round(100*u0_wave),round(100*U),shiftSuffix);
 filename = fullfile(outputDirectory,filename);
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
