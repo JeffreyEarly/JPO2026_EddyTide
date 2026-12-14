@@ -3,7 +3,7 @@
 loadFigureDefaults;
 
 Ue = 10/100; %-15/100; 
-He = 300; %0.424 * 1000;
+He = 300*sqrt(2); % E-folding depth (m) for the simulation's 300 m Gaussian width.
 Le = 80 * 1000; %56.57 * 1000;
 Lxy = wvt.Lx;
 Lz = wvt.Lz;

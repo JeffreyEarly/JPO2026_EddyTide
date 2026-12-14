@@ -37,16 +37,13 @@ pcolor(wvt.kAxis,wvt.j,intrinsicFrequenciesKJ.'/wvt.f); shading interp;hold on
 clabel(C1,h1,'Color','k','FontSize',7.5);
 clabel(C2,h2,'Color','w','FontSize',7.5);
 
-if any(strcmp("M2-tidal-forcing",wvt.forcingNames))
-    MAp = zeros(wvt.spectralMatrixSize);
-    m2 = wvt.forcingWithName("M2-tidal-forcing");
-    MAp(m2.Ap_indices) = 1;
-    for iJ=1:max(wvt.j)
-        hs = scatter(wvt.K(MAp ==1 & wvt.J == iJ+1),wvt.j(iJ+1),50); %jump the barotropic term
-    end
-end
+m2 = wvt.forcingWithName("M2-tidal-forcing");
+% J gives physical mode numbers, with j = 0 for the barotropic mode.
+[forcedModes,order] = sort(wvt.J(m2.Ap_indices),"descend");
+forcedIndices = m2.Ap_indices(order);
+scatter(wvt.K(forcedIndices),forcedModes,50);
 xlim(2*pi./(1e3*[200 15]))
-ylim([0,11])
+ylim([0,forcedModes(1)+1])
 % xlim(2*pi./(1e3*[-15 15]))
 %ylim([0,max(wvt.j)])
 xlabel('Horizontal wavelength (km)')
@@ -64,11 +61,10 @@ ticks_x = 2*pi./(1e3*ticks_x);
 xticks(ticks_x),xticklabels(labels_x)
 clim([1 1.3])
 
-text(2*pi./(1e3*175),10.4,'a)','Color',[1 1 1],'FontSize',11)
+text(2*pi./(1e3*175),forcedModes(1)+0.4,'a)','Color',[1 1 1],'FontSize',11)
 
 %% Intrinsic Frequency 
 
-m2 = wvt.forcingWithName("M2-tidal-forcing");
 axs(2) = axes('Position',[0.16 0.18 0.75 0.35]);
 
 wvd.iTime = 1;
@@ -81,21 +77,18 @@ lat = (wvt.y-mean(wvt.y))/1e3;
 
 UV_g = sqrt(u_g.^2+v_g.^2);
 
-m2Index = length(m2.Ap_indices);
-%intrinsicFrequency = wvt.Omega(m2.Ap_indices(m2Index)) - wvt.K(m2.Ap_indices(m2Index))*wvt.u;
-intrinsicFrequency_10 = wvt.Omega(m2.Ap_indices(m2Index)) - wvt.K(m2.Ap_indices(m2Index))*wvt.u_g - wvt.L(m2.Ap_indices(m2Index))*wvt.v_g;
+% Surface intrinsic frequency for the three highest forced modes.
+intrinsicFrequency = zeros(wvt.Nx,wvt.Ny,3);
+for iMode = 1:3
+    idx = forcedIndices(iMode);
+    intrinsicFrequency(:,:,iMode) = (wvt.Omega(idx) - wvt.K(idx)*u_g(:,:,end) - wvt.L(idx)*v_g(:,:,end))/wvt.f;
+end
 
-m2Index9 = 9;
-intrinsicFrequency_9 = wvt.Omega(m2.Ap_indices(m2Index9)) - wvt.K(m2.Ap_indices(m2Index9))*wvt.u_g - wvt.L(m2.Ap_indices(m2Index9))*wvt.v_g;
-
-m2Index8 = 8;
-intrinsicFrequency_8 = wvt.Omega(m2.Ap_indices(m2Index8)) - wvt.K(m2.Ap_indices(m2Index8))*wvt.u_g - wvt.L(m2.Ap_indices(m2Index8))*wvt.v_g;
-
-pcolor(lon,lat,(intrinsicFrequency_10(:,:,end)./wvt.f)');%title('Intrinsic Frequency normalized by f','FontSize',15);
+pcolor(lon,lat,intrinsicFrequency(:,:,1)');
 shading interp;hold on
-contour(lon,lat,(intrinsicFrequency_10(:,:,end)./wvt.f)',[1.1 1.1],'k');
-contour(lon,lat,(intrinsicFrequency_9(:,:,end)./wvt.f)',[1.1 1.1],'k--');
-contour(lon,lat,(intrinsicFrequency_8(:,:,end)./wvt.f)',[1.1 1.1],'k-.');
+contour(lon,lat,intrinsicFrequency(:,:,1)',[1.1 1.1],'k');
+contour(lon,lat,intrinsicFrequency(:,:,2)',[1.1 1.1],'k--');
+contour(lon,lat,intrinsicFrequency(:,:,3)',[1.1 1.1],'k-.');
 
 contour(lon,lat,UV_g(:,:,end)',[0.02 0.02],'w')
 xlabel('x (km)')
