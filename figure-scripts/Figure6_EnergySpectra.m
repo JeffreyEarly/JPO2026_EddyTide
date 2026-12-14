@@ -120,4 +120,4 @@ end
 
 set(gcf,'Units','inches')
 set(gcf,'Position',[1 1 10 4.72])
-exportgraphics(gcf,figureFolder + "/" + "Figure6_EnergySpectra.png",Resolution=500)
+%exportgraphics(gcf,figureFolder + "/" + "Figure6_EnergySpectra.png",Resolution=500)

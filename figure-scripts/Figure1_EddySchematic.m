@@ -2,9 +2,9 @@
 
 loadFigureDefaults;
 
-Ue = -15/100; 
-He = 0.424 * 1000;
-Le = 56.57 * 1000;
+Ue = 10/100; %-15/100; 
+He = 300; %0.424 * 1000;
+Le = 80 * 1000; %56.57 * 1000;
 Lxy = wvt.Lx;
 Lz = wvt.Lz;
 N2 = wvt.N2(1);
@@ -13,11 +13,17 @@ g = wvt.g;
 rho0 =  wvt.rho0;
 
 %Define some functions for the conservative Gaussian eddy 
-ce = exp(1/2)./(1+exp(-Lz^2/He^2));
-Psifun = @(z) exp(-1/2*(z./He).^2) + exp(-(Lz/He)^2 +1/2*(z./He).^2);
-rhofun = @(x,y,z) (rho0 * f / g) * ce * Ue * Le * exp(-1/2*((x./Le).^2 + (y./Le).^2)) .* (z./He^2) .* (-exp(-1/2*(z./He).^2) + exp(-(Lz/He)^2 +1/2*(z./He).^2));
-ufun = @(y,z) -ce * Ue * (y./Le) .* exp(-1/2*(y./Le).^2) .* Psifun(z);
+%ce = exp(1/2)./(1+exp(-Lz^2/He^2));
+%Psifun = @(z) exp(-1/2*(z./He).^2) + exp(-(Lz/He)^2 +1/2*(z./He).^2);
+%rhofun = @(x,y,z) (rho0 * f / g) * ce * Ue * Le * exp(-1/2*((x./Le).^2 + (y./Le).^2)) .* (z./He^2) .* (-exp(-1/2*(z./He).^2) + exp(-(Lz/He)^2 +1/2*(z./He).^2));
+%ufun = @(y,z) -ce * Ue * (y./Le) .* exp(-1/2*(y./Le).^2) .* Psifun(z);
+% New versions
+ufun = @(y,z) (2 .* y ./ Le.^2) .* (Ue .* Le .* exp(1/2) ./ sqrt(2)) .* ...
+    exp(-z.^2 ./ He.^2) .* exp(-(y.^2) ./ Le.^2);
 
+rhofun = @(x,y,z) (2 .* rho0 * f .* z ./ (g .* He.^2)) .* (Ue .* Le .* exp(1/2) ./ sqrt(2)) .* ...
+    exp(-z.^2 ./ He.^2) .* ( exp(-(x.^2 + y.^2) ./ Le.^2) - (pi .* Le.^2) ./ (Lxy.^2) );
+%
 z = (-Lz:5:0)';
 x = (-Lxy/2:1000:Lxy/2)';
 
@@ -74,4 +80,5 @@ set(gca,'position',[axpos(1) axpos(2)+0.15 axpos(3) axpos(4)-0.17])
 
 set(gcf,'Units','inches')
 set(gcf,'Position',[1 1 5 5])
-exportgraphics(gcf,figureFolder + "/" + "Figure1_EddySchematic.png",Resolution=500)
+exportgraphics(gcf,"/" + "Figure1_EddySchematic.png",Resolution=500)
+%exportgraphics(gcf,figureFolder + "/" + "Figure1_EddySchematic.png",Resolution=500)
