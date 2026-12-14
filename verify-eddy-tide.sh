@@ -38,7 +38,7 @@ assert(isempty(which("WVModel")) && isempty(which("WVDiagnostics")), "A model or
 
 mpmAddRepository("OceanKit",getenv("JPO_OCEAN"),Position="beginning");
 names = ["WaveVortexModel","WaveVortexModelDiagnostics"];
-versions = ["4.0.7","1.0.6"];
+versions = ["4.4.1","1.0.6"];
 classes = ["WVModel","WVDiagnostics"];
 for k = 1:numel(names)
     spec = matlab.mpm.PackageSpecifier(names(k),VersionRange=versions(k));

@@ -10,7 +10,7 @@ function [model,wvt,filename] = EddyTideSimulationMinimal(options)
 %
 % $$\omega_{M2} = \frac{2\pi}{T_{M2}}.$$
 %
-% For each baroclinic mode $$j \ge 1$$ with an undamped `l = 0`
+% For each baroclinic mode $$1 \le j \le 10$$ with an undamped `l = 0`
 % coefficient, the function selects the single spectral mode $$(k_j,0,j)$$
 % that minimizes
 %
@@ -25,38 +25,40 @@ function [model,wvt,filename] = EddyTideSimulationMinimal(options)
 % initialized tide uses `Ap(k_j,0,j) = A a_j`, with `A` chosen so that the
 % resulting maximum horizontal velocity equals `u0_wave`.
 %
-% To run an unforced manuscript-resolution reproducibility simulation:
+% To prepare the unforced simulation for the C++ runner:
 %
 % ```matlab
-% EddyTideSimulationMinimal(Nxy=256)
+% EddyTideSimulationMinimal(prepareForCpp=true)
 % ```
 %
-% To run the matching forced simulation:
+% To prepare the matching forced simulation:
 %
 % ```matlab
-% EddyTideSimulationMinimal(Nxy=256,isForced=true)
+% EddyTideSimulationMinimal(isForced=true,prepareForCpp=true)
 % ```
 %
-% When the target output already exists and `shouldOverwriteExisting` is
-% false, the model restarts from its last saved state and appends output.
+% For C++ restarts, run the existing JSON request again. MATLAB integration
+% resumes from the last saved state unless `shouldOverwriteExisting` is true.
 %
 % - Declaration: [model,wvt,filename] = EddyTideSimulationMinimal(options)
 % - Parameter Nxy: horizontal grid resolution, default `256`
 % - Parameter latitude: latitude in degrees, default `45`
 % - Parameter isForced: whether to apply fixed-amplitude M2 forcing, default `false`
+% - Parameter prepareForCpp: write day zero and a native run request, default `false`
 % - Parameter maxT: final integration time in seconds, default `600*86400`
 % - Parameter u0Wave: initial maximum wave velocity in m/s, default `0.05`
 % - Parameter outputInterval: NetCDF output interval in seconds, default `86400/4`
 % - Parameter shouldOverwriteExisting: overwrite existing output instead of restarting it, default `false`
-% - Parameter outputDirectory: output folder, default repository `model-output`
+% - Parameter outputDirectory: output folder, default `model-output/v4.4.1-mode-one`
 % - Parameter tideBeamShiftFraction: beam shift as a fraction of the mode-one wavelength, default `0`
-% - Returns model: integrated `WVModel`
+% - Returns model: prepared or integrated `WVModel`
 % - Returns wvt: initialized `WVTransformConstantStratification`
 % - Returns filename: generated NetCDF output filename
 arguments (Input)
     options.Nxy (1,1) double {mustBeInteger,mustBePositive} = 256
     options.latitude (1,1) double {mustBeFinite} = 45
     options.isForced (1,1) logical = false
+    options.prepareForCpp (1,1) logical = false
     options.maxT (1,1) double {mustBePositive} = 600*86400
     options.u0Wave (1,1) double {mustBePositive} = 0.05
     options.outputInterval (1,1) double {mustBePositive} = 86400/4
@@ -112,14 +114,15 @@ svv = wvt.forcingWithName("adaptive damping");
 % the damping region.
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-maskApSD = zeros(wvt.spectralMatrixSize);
-for iJ=1:max(wvt.j)
-    indices = find(wvt.L==0 & wvt.j==iJ & wvt.Kh < svv.k_damp & wvt.J < svv.j_damp);
+beamModes = 1:min(10,max(wvt.j));
+maskApSD = false(wvt.spectralMatrixSize);
+for iJ = beamModes
+    indices = find(wvt.L==0 & wvt.J==iJ & wvt.Kh < svv.k_damp & wvt.J < svv.j_damp);
     if isempty(indices)
         continue
     end
     [~,minIndexSubset] = min(abs(wvt.Omega(indices) - 2*pi/M2Period));
-    maskApSD(indices(minIndexSubset)) = 1;
+    maskApSD(indices(minIndexSubset)) = true;
 end
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -135,8 +138,9 @@ wvt.removeAll;
 L = 500; % sets the scale of how "tight" the beam is.
 taper = 0.10*(1-2*((wvt.z+wvt.Lz)/L).^2) .* exp(-((wvt.z+wvt.Lz)/L).^2);
 taperJ = wvt.FMatrix * taper;
-for iJ=1:max(wvt.j)
-    wvt.Ap(maskApSD ==1 & wvt.J == iJ) = taperJ(iJ);
+for iJ = beamModes
+    % The first row of FMatrix is the barotropic mode (j = 0).
+    wvt.Ap(maskApSD & wvt.J == iJ) = taperJ(iJ+1);
 end
 
 wvt.Ap = u0_wave*wvt.Ap/wvt.uvMax; % renormalize the total amplitude we want
@@ -193,11 +197,23 @@ filename = fullfile(outputDirectory,filename);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 if isfile(filename) && ~shouldOverwriteExisting
+    if options.prepareForCpp
+        error("EddyTide:ExistingOutput","%s already exists. Resume with its JSON request or choose a new directory.",filename)
+    end
     model = WVModel.modelFromFile(filename);
     wvt = model.wvt;
 else
     model = WVModel(wvt);
-    model.createNetCDFFileForModelOutput(filename,outputInterval=outputInterval,shouldOverwriteExisting=shouldOverwriteExisting);
+    output = model.createNetCDFFileForModelOutput(filename,outputInterval=outputInterval,shouldOverwriteExisting=shouldOverwriteExisting);
+    if options.prepareForCpp
+        closeModel = onCleanup(@()model.closeNetCDFFile());
+        output.outputTimesForIntegrationPeriod(0,maxT);
+        output.writeTimeStepToOutputFile(0);
+        clear closeModel
+        [folder,stem] = fileparts(filename);
+        WVModel.writePortableRunRequest(fullfile(folder,stem+".json"),stem+".nc",finalTime=maxT);
+        return
+    end
 end
 model.integrateToTime(maxT);
 
@@ -205,5 +221,5 @@ end
 
 function outputDirectory = defaultOutputDirectory()
 [scriptFolder,~,~] = fileparts(mfilename("fullpath"));
-outputDirectory = string(fullfile(fileparts(scriptFolder),"model-output"));
+outputDirectory = string(fullfile(fileparts(scriptFolder),"model-output","v4.4.1-mode-one"));
 end

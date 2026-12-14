@@ -1,24 +1,7 @@
 # Eddy-tide simulation scripts
 
-`EddyTideSimulationMinimal` is the function used for manuscript
-reproducibility checks. It defaults to `Nxy = 256`, `maxT = 600*86400`, and
-`outputInterval = 86400/4`. It accepts name-value options such as `Nxy`,
-`isForced`, `maxT`, `outputInterval`, `outputDirectory`, and
-`shouldOverwriteExisting`, so forced and unforced runs can be launched without
-editing code:
+Follow the [native C++ workflow](../README.md#run-the-mode-one-experiment) for the forced and unforced mode 1–10 simulations. `EddyTideSimulationMinimal(prepareForCpp=true)` writes the initial state and JSON request. Omitting `prepareForCpp` integrates in MATLAB. The defaults are `Nxy=256`, `maxT=600*86400` and `outputInterval=86400/4`.
 
-```matlab
-outputDirectory = "/path/to/JPO2026_EddyTide/model-output";
-EddyTideSimulationMinimal(outputDirectory=outputDirectory)
-EddyTideSimulationMinimal(isForced=true,outputDirectory=outputDirectory)
-```
+Use a fresh `outputDirectory` for parameter changes. Pass that directory to `CreateEddyTideDiagnostics(outputDirectory=...)` and `MakeAllFigures(figureDataDir=...)` after integration.
 
-After the simulations complete, create the diagnostics files and geostrophic
-flux groups:
-
-```matlab
-CreateEddyTideDiagnostics(outputDirectory=outputDirectory)
-```
-
-`EddyTideSimulation` is the fuller exploratory script. It adds the same eddy and
-wave mode, with extra plots before starting the simulation.
+`EddyTideSimulation.m` is a separate exploratory hydrostatic script with the historical beam indexing.

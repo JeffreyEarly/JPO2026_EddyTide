@@ -2,8 +2,8 @@ function MakeAllFigures(options)
 % Build all manuscript figures and print both RMS flux tables.
 %
 % - Declaration: MakeAllFigures(options)
-% - Parameter figureDataDir: folder containing model output and diagnostics, default repository `model-output`
-% - Parameter figureFolder: output folder for figures, default repository `figures-unforced`
+% - Parameter figureDataDir: folder containing model output and diagnostics, default `model-output/v4.4.1-mode-one`
+% - Parameter figureFolder: output folder for figures, default `figures-unforced/v4.4.1-mode-one`
 arguments (Input)
     options.figureDataDir (1,1) string = defaultFigureDataDir()
     options.figureFolder (1,1) string = defaultFigureFolder()
@@ -35,10 +35,10 @@ end
 
 function figureDataDir = defaultFigureDataDir()
 [scriptFolder,~,~] = fileparts(mfilename("fullpath"));
-figureDataDir = string(fullfile(fileparts(scriptFolder),"model-output"));
+figureDataDir = string(fullfile(fileparts(scriptFolder),"model-output","v4.4.1-mode-one"));
 end
 
 function figureFolder = defaultFigureFolder()
 [scriptFolder,~,~] = fileparts(mfilename("fullpath"));
-figureFolder = string(fullfile(fileparts(scriptFolder),"figures-unforced"));
+figureFolder = string(fullfile(fileparts(scriptFolder),"figures-unforced","v4.4.1-mode-one"));
 end

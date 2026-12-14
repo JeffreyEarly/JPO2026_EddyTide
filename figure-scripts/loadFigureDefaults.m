@@ -1,7 +1,7 @@
 [scriptFolder,~,~] = fileparts(mfilename("fullpath"));
 repoRoot = fileparts(scriptFolder);
 if ~exist("figureDataDir","var")
-    figureDataDir = fullfile(repoRoot,"model-output");
+    figureDataDir = fullfile(repoRoot,"model-output","v4.4.1-mode-one");
 end
 datadir = figureDataDir;
 if ~exist("figureSimulationType","var")
@@ -20,7 +20,7 @@ maxDays = 600;
 clear figureSimulationType
 
 if ~exist("figureFolder","var")
-    figureFolder = fullfile(repoRoot,"figures-unforced");
+    figureFolder = fullfile(repoRoot,"figures-unforced","v4.4.1-mode-one");
 end
 
 if ~(exist("wvd","var") && wvd.wvpath == wvtfilepath)

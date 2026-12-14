@@ -1,14 +1,16 @@
 # Internal tides catalyze geostrophic eddy instabilities
 
-This repository contains all the code necessary to run the simulations and recreate the figures in the manuscript.
+This branch tests the first ten baroclinic modes ($j=1,\ldots,10$) with [WaveVortexModel v4.4.1](https://github.com/JeffreyEarly/wave-vortex-model/releases/tag/v4.4.1). For the archived modes 2–11 and the accompanying manuscript notes, use [the manuscript branch](https://github.com/JeffreyEarly/JPO2026_EddyTide/tree/fix/manuscript-figure-alignment).
+
+The vertical projection starts at mode zero. The beam now uses row `j+1` for mode `j` and stops at mode 10 so that a small projection residual at mode 12 cannot enter the forcing. The wave field is normalized to the same 5 cm/s peak speed before adding the 10 cm/s eddy. This shifts the whole taper and changes the model version, so a comparison with the archive cannot isolate mode 1 alone.
 
 ## Installation
 
 After you clone this repository, you will need to install the [WaveVortexModel](https://wavevortexmodel.org) and the [WaveVortexModel Diagnostics](https://energy-pathways-group.github.io/wave-vortex-model-diagnostics/) Matlab packages.
 
-You must first install the [OceanKit](https://github.com/JeffreyEarly/OceanKit) package manager repository, then install the exact package versions used for this paper:
+You must first install the [OceanKit](https://github.com/JeffreyEarly/OceanKit) package manager repository, then install the package versions for this experiment:
 
-- `WaveVortexModel` version `4.0.7`
+- `WaveVortexModel` version `4.4.1`
 - `WaveVortexModelDiagnostics` version `1.0.6`
 
 ### 1. Package Manager Repository installation
@@ -33,7 +35,7 @@ mpmRemoveRepository("OceanKit")
 Install the pinned model and diagnostics packages:
 
 ```matlab
-mpminstall(matlab.mpm.PackageSpecifier("WaveVortexModel", VersionRange="4.0.7"))
+mpminstall(matlab.mpm.PackageSpecifier("WaveVortexModel", VersionRange="4.4.1"))
 mpminstall(matlab.mpm.PackageSpecifier("WaveVortexModelDiagnostics", VersionRange="1.0.6"))
 ```
 
@@ -49,34 +51,43 @@ bash verify-eddy-tide.sh
 
 The script installs the pinned packages in a temporary MATLAB environment, runs the synthetic tests, and cleans up on exit. It leaves your installed packages and saved path unchanged and runs no simulations.
 
-## Reproducing the manuscript
+## Run the mode-one experiment
 
-`simulation-scripts/EddyTideSimulationMinimal.m` is the minimal manuscript
-simulation. It defaults to `Nxy = 256`, a 600-day run, quarter-day output, and
-the unforced case. The commands below run the unforced and forced simulations,
-create diagnostics, and recreate the manuscript figures.
+Use MATLAB to initialize the two 256 × 256 × 30 nonhydrostatic cases. Both start with the same tide and eddy. Only the forced case maintains the ten tidal amplitudes. The native C++ runner integrates each case to day 600 with six-hour snapshots. Allow about 47 GiB for the pair before diagnostics.
 
-```matlab
-repoRoot = "/path/to/JPO2026_EddyTide";
-addpath(fullfile(repoRoot,"simulation-scripts"))
-addpath(fullfile(repoRoot,"figure-scripts"))
+On Apple silicon, build the matching native runner from the repository root with CMake and the Xcode command-line tools installed.
 
-modelOutput = fullfile(repoRoot,"model-output");
-figureOutput = fullfile(repoRoot,"figures-unforced");
-
-EddyTideSimulationMinimal(outputDirectory=modelOutput)
-EddyTideSimulationMinimal(isForced=true,outputDirectory=modelOutput)
-
-CreateEddyTideDiagnostics(outputDirectory=modelOutput)
-
-MakeAllFigures(figureDataDir=modelOutput,figureFolder=figureOutput)
+```shell
+git clone --branch v4.4.1 --single-branch https://github.com/JeffreyEarly/wave-vortex-model.git .dependencies/wvm-v4.4.1
+.dependencies/wvm-v4.4.1/PortableRuntime/buildWaveVortexRun.sh
 ```
 
-`MakeAllFigures` writes the figures to `figures-unforced` and prints both RMS flux tables in the MATLAB Command Window. The unforced simulation supplies Figures 1 and 3–8 plus Table 1. The forced simulation supplies Figures 2 and 9 plus Table 2.
+In MATLAB, start at the eddy-tide repository root. Preparation refuses to replace existing files by default.
 
-The manuscript uses the constant-stratification transform. A separate
-Boussinesq comparison was used to validate that this simplified reproduction
-gives the same result, but it is not required for recreating the paper.
+```matlab
+addpath("simulation-scripts")
+EddyTideSimulationMinimal(prepareForCpp=true)
+EddyTideSimulationMinimal(isForced=true,prepareForCpp=true)
+```
+
+From the repository root, run each request in the shell. Each command appends to its own NetCDF file and writes a JSON report. To resume a closed, incomplete run from its last saved state, repeat its command.
+
+```shell
+runner=.dependencies/wvm-v4.4.1/.compiled-backend-cache/runtime-build/wave-vortex-run
+out=model-output/v4.4.1-mode-one
+"$runner" --request "$out/bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy.json"
+"$runner" --request "$out/bottom-generated-tide-forced-const-N-5cms-wave-10cms-eddy.json"
+```
+
+After both reports show completion, generate the diagnostics, figures and RMS flux tables in MATLAB.
+
+```matlab
+addpath("simulation-scripts","figure-scripts")
+CreateEddyTideDiagnostics()
+MakeAllFigures()
+```
+
+The experiment outputs are in `model-output/v4.4.1-mode-one` and `figures-unforced/v4.4.1-mode-one`. Pass the new NetCDF path explicitly to the movie scripts.
 
 ## Simulation movie
 
