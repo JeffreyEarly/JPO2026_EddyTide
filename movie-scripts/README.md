@@ -10,6 +10,8 @@ Video_S1
 Video_S2
 ```
 
+To export the poster frames for Figures S1 and S2, run `addpath("figure-scripts")` and `MakeMoviePosters` from the repository root. The script uses the saved simulation days to select day 389 from S1 and day 0 from S2. It writes `figures-unforced/Figure_S1.png` and `figures-unforced/Figure_S2.png`. For movies in another folder, use `MakeMoviePosters(movieFolder="movies/review")`.
+
 | Output | Field | Simulation days | Playback at 30 fps |
 | --- | --- | --- | --- |
 | `Video_S1.mp4` | Geostrophic relative vorticity divided by $f$ at the surface and the level nearest 689 m | 141–600, daily | 460 frames, 652 × 1080 |
