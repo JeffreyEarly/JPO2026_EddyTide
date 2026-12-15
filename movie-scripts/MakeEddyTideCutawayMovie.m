@@ -24,6 +24,7 @@ function movie = MakeEddyTideCutawayMovie(options)
 % - Parameter outputStride: use every nth saved output within the day range; default 2
 % - Parameter cutMode: "geostrophic" tracks the anticyclone; "fixed" disables tracking
 % - Parameter coreTrack: optional saved output of TrackEddyTideAnticyclone
+% - Parameter smoothingKm: Gaussian width for locating the core when computing a new track, default 20 km
 % - Parameter xCutKm: fixed x cut coordinate in km; default 0
 % - Parameter yCutKm: fixed y cut coordinate in km; default 0
 % - Parameter colorMode: "components" (default), "geostrophic-pv", or "total"
@@ -49,6 +50,7 @@ arguments (Input)
     options.outputStride (1,1) double {mustBeFinite,mustBeInteger,mustBePositive} = 2
     options.cutMode (1,1) string {mustBeMember(options.cutMode,["geostrophic","fixed"])} = "geostrophic"
     options.coreTrack (1,1) struct = struct()
+    options.smoothingKm (1,1) double {mustBeFinite,mustBePositive} = 20
     options.xCutKm (1,1) double {mustBeFinite} = 0
     options.yCutKm (1,1) double {mustBeFinite} = 0
     options.colorMode (1,1) string {mustBeMember(options.colorMode,["components","geostrophic-pv","total"])} = "components"
@@ -100,7 +102,7 @@ end
 track = options.coreTrack;
 if options.cutMode == "geostrophic"
     if isempty(fieldnames(track))
-        track = TrackEddyTideAnticyclone(options.inputFile,lastDay=time(indices(end))/86400);
+        track = TrackEddyTideAnticyclone(options.inputFile,lastDay=time(indices(end))/86400,smoothingKm=options.smoothingKm);
     end
     validateEddyTideCoreTrack(track,options.inputFile,time,indices(end));
     if any(track.status(indices) == "lost") || any(~isfinite(track.xKm(indices))) || any(~isfinite(track.yKm(indices)))
@@ -108,7 +110,7 @@ if options.cutMode == "geostrophic"
     end
 end
 timer = tic;
-frameOptions = rmfield(options,["outputFormat","outputFolder","frameRate","quality","firstDay","lastDay","outputStride"]);
+frameOptions = rmfield(options,["outputFormat","outputFolder","frameRate","quality","firstDay","lastDay","outputStride","smoothingKm"]);
 frameOptions.outputFile = "";
 frameOptions.day = time(indices(1))/86400;
 frameOptions.coreTrack = track;
@@ -221,6 +223,9 @@ movie = struct(outputFormat=options.outputFormat,outputFile=outputFile,outputFol
 movie.resolutionScale = options.resolutionScale;
 movie.raster = raster;
 movie.outputStride = options.outputStride;
+if options.cutMode == "geostrophic"
+    movie.trackingSettings = track.settings;
+end
 movie.lighting = firstFrame.lighting;
 if options.colorMode ~= "total"
     movie.waveRange = waveRange;

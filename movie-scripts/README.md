@@ -1,4 +1,31 @@
-# Eddy–tide cutaway movie and frames
+# Eddy–tide movies and frames
+
+## Supplemental videos
+
+From the repository root in MATLAB, add the movie scripts to the path and run either video. Both read the unforced constant-stratification NetCDF file in `model-output/` and write an MP4 and matching MAT file in `movies/`. They need no diagnostics file.
+
+```matlab
+addpath("movie-scripts")
+Video_S1
+Video_S2
+```
+
+| Output | Field | Simulation days | Playback at 30 fps |
+| --- | --- | --- | --- |
+| `Video_S1.mp4` | Geostrophic relative vorticity divided by $f$ at the surface and the level nearest 689 m | 141–600, daily | 460 frames, 652 × 1080 |
+| `Video_S2.mp4` | Total relative vorticity divided by $f$ on a 3D cutaway following the anticyclonic core | 0–600, every 12 hours | 1,201 frames, 1920 × 1080 |
+
+S1 preserves the dates and color scales of `EddyTide.mp4`. The nominal 689 m panel samples 689.66 m on the 30-point grid. S2 calls `MakeEddyTideCutawayMovie` with `colorMode="total"`. Pass `outputStride=1` to S2 for six-hourly frames.
+
+S2 uses a Gaussian standard deviation of 30 km to locate the core. The general renderer's 20 km default loses the track at day 439.75 in the mode 1–10 run. The 30 km track follows the core that ends east of the original center, with no lost or ambiguous samples. Only the tracking calculation uses this filter. The movie shows the unfiltered total vorticity.
+
+Use `inputFile` for an archived run and `outputFile` for a new destination. Existing movies and their metadata are protected. To preview three daily frames from S1, run
+
+```matlab
+Video_S1(inputFile="/path/to/unforced.nc",outputFile="movies/S1-preview.mp4",firstDay=389,lastDay=391)
+```
+
+## General cutaway renderer
 
 `MakeEddyTideCutawayMovie` renders the simulation to a 1920 × 1080 H.264 MP4 or a lossless PNG sequence. The default uses every second saved output (`outputStride=2`) and the approved wave–geostrophic component view. `MakeEddyTideCutawayFrame` renders individual stills using the same geometry, palettes, lighting, and typography. It uses the WaveVortexModel installation described in the repository README and restores the saved simulation state directly from its NetCDF file. Diagnostics files are not needed.
 

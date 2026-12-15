@@ -38,9 +38,17 @@ for extension = [".mp4",".partial.mp4",".mat"]
     existing = fullfile(testCase.TestData.folder,"movie" + extension);
     writelines("keep this existing artifact",existing);
     verifyError(testCase,@()MakeEddyTideCutawayMovie(inputFile=testCase.TestData.source,outputFile=output,cutMode="fixed"),"EddyTide:MovieExists");
+    verifyError(testCase,@()Video_S1(inputFile=testCase.TestData.source,outputFile=output),"EddyTide:MovieExists");
+    verifyError(testCase,@()Video_S2(inputFile=testCase.TestData.source,outputFile=output),"EddyTide:MovieExists");
     verifyEqual(testCase,strtrim(string(fileread(existing))),"keep this existing artifact");
     delete(existing);
 end
+end
+
+function testS1RequiresWholeDaySamples(testCase)
+output = fullfile(testCase.TestData.folder,"short.mp4");
+verifyError(testCase,@()Video_S1(inputFile=testCase.TestData.source,outputFile=output,firstDay=0,lastDay=1),"EddyTide:MissingMovieDays");
+verifyFalse(testCase,isfile(output))
 end
 
 function testVideoExtensionIsValidated(testCase)
