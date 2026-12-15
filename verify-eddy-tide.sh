@@ -58,11 +58,16 @@ for k = 1:numel(names)
 end
 root = string(getenv("JPO_ROOT"));
 addpath(fullfile(root,"simulation-scripts"),fullfile(root,"figure-scripts"),fullfile(root,"movie-scripts"))
-for entry = ["EddyTideSimulationMinimal","CreateEddyTideDiagnostics","MakeAllFigures","MakeEddyTideCutawayMovie"]
+entries = ["EddyTideSimulationMinimal","CreateEddyTideDiagnostics","MakeAllFigures","computePhaseBoundaries", ...
+    "Figure_S3","MakeEddyTideCutawayMovie","Video_S1","Video_S2","MakeMoviePosters"];
+for entry = entries
     assert(startsWith(string(which(entry)),root + filesep), "Unexpected or missing script " + entry)
 end
-results = runtests(fullfile(root,"movie-scripts","tests"));
-assert(~isempty(results) && all([results.Passed]),"Synthetic checks did not all pass.")
+figureTests = testsuite(fullfile(root,"figure-scripts","tests"));
+movieTests = testsuite(fullfile(root,"movie-scripts","tests"));
+assert(~isempty(figureTests) && ~isempty(movieTests),"Expected both figure and movie tests.")
+results = run([figureTests movieTests]);
+assert(all([results.Passed]),"Synthetic checks did not all pass.")
 fprintf("Passed with %d temporary packages and %d synthetic tests.\n",numel(pkgs),numel(results))
 MATLAB
 matlab -batch "verifyEddyTideInstall"

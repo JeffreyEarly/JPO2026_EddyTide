@@ -1,8 +1,10 @@
 # Internal tides catalyze geostrophic eddy instabilities
 
-This branch tests the first ten baroclinic modes ($j=1,\ldots,10$) with [WaveVortexModel v4.4.1](https://github.com/JeffreyEarly/wave-vortex-model/releases/tag/v4.4.1). For the archived modes 2–11 and the accompanying manuscript notes, use [the manuscript branch](https://github.com/JeffreyEarly/JPO2026_EddyTide/tree/fix/manuscript-figure-alignment).
+This repository contains the simulation, analysis, figure and movie scripts for the manuscript. The three experiments use [WaveVortexModel 4.4.1](https://github.com/JeffreyEarly/wave-vortex-model/releases/tag/v4.4.1) and an initial tidal beam composed of the first ten baroclinic modes ($j = 1, \ldots, 10$).
 
-The vertical projection starts at mode zero. The beam now uses row `j+1` for mode `j` and stops at mode 10 so that a small projection residual at mode 12 cannot enter the forcing. The wave field is normalized to the same 5 cm/s peak speed before adding the 10 cm/s eddy. This shifts the whole taper and changes the model version, so a comparison with the archive cannot isolate mode 1 alone.
+The vertical projection starts at mode zero. The beam uses row `j+1` for mode `j` and stops at mode 10 so that a small projection residual at mode 12 cannot enter the forcing. The wave field is normalized to a peak speed of 5 cm/s before adding the 10 cm/s eddy.
+
+The [archived modes 2–11 workflow](https://github.com/JeffreyEarly/JPO2026_EddyTide/tree/fix/manuscript-figure-alignment) uses different beam weights and an earlier model version. Keep its outputs and diagnostics separate from the current runs because the constant-stratification filenames are the same.
 
 ## Installation
 
@@ -49,9 +51,9 @@ Run this command from the repository root with `matlab` on your shell path. If y
 bash verify-eddy-tide.sh
 ```
 
-The script installs the pinned packages in a temporary MATLAB environment, runs the synthetic tests, and cleans up on exit. It leaves your installed packages and saved path unchanged and runs no simulations.
+The script installs the pinned packages in a temporary MATLAB environment, checks that the simulation, figure and movie scripts are on the path, and runs the phase-boundary and movie tests. It cleans up on exit, leaves your installed packages and saved path unchanged and runs no simulations.
 
-## Run the mode-one experiment
+## Run the constant-stratification experiments
 
 Use MATLAB to initialize the two 256 × 256 × 30 nonhydrostatic cases. Both start with the same tide and eddy. Only the forced case maintains the ten tidal amplitudes. The native C++ runner integrates each case to day 600 with six-hour snapshots. Allow about 47 GiB for the pair before diagnostics.
 
@@ -89,7 +91,7 @@ MakeAllFigures()
 
 All simulations share `model-output/`. Figures and tables go in `figures-unforced/`.
 
-`MakeAllFigures` saves both RMS flux tables in `Tables.tex` alongside the nine figures. Phase boundaries use 24-hour geostrophic kinetic energy growth evaluated every six hours. See the [mode-1 manuscript checklist](MANUSCRIPT_CHANGES_MODE1.md) for the phase dates and corresponding edits.
+`MakeAllFigures` saves both RMS flux tables in `Tables.tex` alongside the nine figures. Phase boundaries use 24-hour geostrophic kinetic energy growth evaluated every six hours. See the [current manuscript checklist](MANUSCRIPT_CHANGES_MODE1.md) for the phase dates and corresponding edits.
 
 ### Exponential stratification (Figure S3)
 
@@ -115,8 +117,19 @@ addpath("figure-scripts")
 Figure_S3
 ```
 
-## Simulation movie
+## Supplemental videos and poster frames
 
-For the [supplemental videos](movie-scripts/README.md#supplemental-videos), run `addpath("movie-scripts")` in MATLAB, then `Video_S1` for the two geostrophic vorticity maps or `Video_S2` for the total-vorticity cutaway. Both read the unforced constant-stratification run.
+Both [supplemental videos](movie-scripts/README.md#supplemental-videos) use the unforced constant-stratification run. From the repository root in MATLAB, generate both movies before exporting the poster frames.
 
-See [movie-scripts](movie-scripts/README.md) for the 3D cutaway movie of vertical vorticity. After adding `movie-scripts` to the MATLAB path, run `MakeEddyTideCutawayMovie(frameRate=30)` for the full unforced simulation or `MakeEddyTideCutawayFrame(day=400)` for one still. Defaults include separate wave and geostrophic palettes, soft lighting, Optima typography, continuous anticyclonic tracking, and fixed color ranges of ±0.08 and ±0.12, respectively. The default `outputStride=2` selects 1,201 snapshots at 12-hour intervals, producing a 40.033-second 1920 × 1080 H.264 movie at 30 fps and Quality 95. For final movies, use `outputFormat="png",resolutionScale=2,outputFolder="movie-frames/eddy-tide-sequence-4k"` to render numbered 3840 × 2160 PNGs, then encode in Image2Movie with HEVC, High quality, and 30 fps. Keep the direct MATLAB MP4 path for previews. Current PNGs contain 8 bits per color channel; HEVC Main10 cannot recover precision absent from those source frames. The 12-hour cadence emphasizes eddy evolution and can alias tidal motion. See the [production workflow](movie-scripts/README.md#production-workflow-4k-png-frames-and-image2movie) for commands, metadata, and sampling guidance.
+```matlab
+addpath("movie-scripts","figure-scripts")
+Video_S1          % Geostrophic vorticity at two depths
+Video_S2          % Total vorticity in a 3D cutaway
+MakeMoviePosters  % Figure S1 at day 389 and Figure S2 at day 0
+```
+
+The movies and their metadata go in `movies/`. The poster frames go in `figures-unforced/` alongside Figure S3.
+
+### General cutaway renderer
+
+See [movie-scripts](movie-scripts/README.md) for the 3D cutaway movie of vertical vorticity. After adding `movie-scripts` to the MATLAB path, run `MakeEddyTideCutawayMovie(smoothingKm=30,frameRate=30)` for the full unforced simulation or `MakeEddyTideCutawayFrame(day=400)` for one still. The movie uses the same 30 km tracking filter as Video S2. The general renderer defaults to separate wave and geostrophic palettes, soft lighting, Optima typography, continuous anticyclonic tracking, and fixed color ranges of ±0.08 and ±0.12, respectively. The default `outputStride=2` selects 1,201 snapshots at 12-hour intervals, producing a 40.033-second 1920 × 1080 H.264 movie at 30 fps and Quality 95. For final movies, use `outputFormat="png",resolutionScale=2,outputFolder="movie-frames/eddy-tide-sequence-4k"` to render numbered 3840 × 2160 PNGs, then encode in Image2Movie with HEVC, High quality, and 30 fps. Keep the direct MATLAB MP4 path for previews. Current PNGs contain 8 bits per color channel. HEVC Main10 cannot recover precision absent from those source frames. The 12-hour cadence emphasizes eddy evolution and can alias tidal motion. See the [production workflow](movie-scripts/README.md#production-workflow-4k-png-frames-and-image2movie) for commands, metadata, and sampling guidance.

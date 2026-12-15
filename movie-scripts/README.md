@@ -60,14 +60,14 @@ For one still, the renderer computes the history through the requested day. For 
 
 ```matlab
 inputFile = fullfile(pwd,"model-output","bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy.nc");
-track = TrackEddyTideAnticyclone(inputFile,outputFile="movie-frames/anticyclone-track.mat");
+track = TrackEddyTideAnticyclone(inputFile,smoothingKm=30,outputFile="movie-frames/anticyclone-track.mat");
 [fig, frame] = MakeEddyTideCutawayFrame(day=400,coreTrack=track,outputFile="movie-frames/eddy-tide-cutaway-day400-anticyclone.png");
 PlotEddyTideCoreTrack(track,outputFile="movie-frames/anticyclone-track-check.png");
 ```
 
 A saved MAT file can be reused with `saved = load("movie-frames/anticyclone-track.mat"); track = saved.track;`. Reuse validates the source's absolute path, file size, modification time, complete saved time coordinate, and requested coverage. Rebuild the track if the source moves or changes. There is no implicit disk cache.
 
-The full day-0–600 audit of the available unforced run includes all 2,401 snapshots. The independent global minimum switches by more than 10 km 613 times, with a largest periodic displacement of 388.0 km. The default continuous track has no lost outputs and a maximum step of 9.26 km. One local association is flagged at day 429.75, when two nearby minima are 9.26 km apart. A 30 km localization average follows the same broad branch, with a median separation of zero and a maximum separation of 16.56 km from the 20 km track. These results describe this input file and these settings; other runs must be checked independently.
+**Historical tracking results.** The audit of the archived unforced run covered all 2,401 snapshots from days 0–600. The independent global minimum switches by more than 10 km 613 times, with a largest periodic displacement of 388.0 km. The default continuous track has no lost outputs and a maximum step of 9.26 km. One local association is flagged at day 429.75, when two nearby minima are 9.26 km apart. A 30 km localization average follows the same broad branch, with a median separation of zero and a maximum separation of 16.56 km from the 20 km track. For the current modes 1–10 run, use the [Video S2 tracking settings](#supplemental-videos).
 
 Run the focused association, source-validation, and output-protection tests with `runtests("movie-scripts/tests")` after adding `movie-scripts` to the MATLAB path. `TestEddyTideRenderOutputs` also renders a synthetic gradient at 1080p and 4K to check dimensions, sample precision, white background, and lossless PNG round trips without loading the simulation. For changes to the rendering path, compare simulation stills at days 0, 400, and 600, plus a 4K day-400 frame, against the previous renderer; inspect typography, cropping, and faint wave detail.
 
@@ -140,7 +140,7 @@ saved = load("movie-frames/anticyclone-track.mat");
 sequence = MakeEddyTideCutawayMovie(coreTrack=saved.track,outputFormat="png",outputFolder="movie-frames/eddy-tide-production-4k",resolutionScale=2,outputStride=2,frameRate=30);
 ```
 
-The output folder must be new or empty. Add `firstDay=400,lastDay=401` to a call with a separate output folder for a three-frame layout check. Compare a longer moving sequence when assessing compression, particularly the faint grayscale wave structure. If no saved track is available, omit `coreTrack`; the renderer computes it. See the tracking instructions above to save and reuse that result.
+The output folder must be new or empty. Add `firstDay=400,lastDay=401` to a call with a separate output folder for a three-frame layout check. Compare a longer moving sequence when assessing compression, particularly the faint grayscale wave structure. If no saved track is available, replace `coreTrack=saved.track` with `smoothingKm=30` to compute the track for the current run. See the tracking instructions above to save and reuse that result.
 
 In Image2Movie, import only the numbered PNG files in ascending filename order and select **HEVC, High, 3840 × 2160, and 30 fps**. The PNG sidecar's `frameRate` is an intended playback rate; Image2Movie does not read `frames.mat`, so set the rate in the app. Select ProRes 422 when making an editing intermediate; retain the PNGs as the lossless rendered master. Avoid encoding a MATLAB MP4 and then transcoding it to HEVC.
 
@@ -156,7 +156,7 @@ From the repository root, using the same WaveVortexModel installation as the sti
 
 ```matlab
 addpath("movie-scripts")
-movie = MakeEddyTideCutawayMovie(frameRate=30);
+movie = MakeEddyTideCutawayMovie(smoothingKm=30,frameRate=30);
 ```
 
 The default output is `movies/eddy-tide-cutaway-12hour-30fps.mp4`, with a matching MAT file containing source indices, simulation days, encoding settings, cut positions, component extrema and saturation fractions, and decomposition residuals. Generated movies are excluded from version control. The available unforced simulation has 2,401 equally spaced six-hour outputs covering days 0–600; the default stride selects 1,201 snapshots, lasting 40.033 seconds at 30 fps. There is no temporal interpolation.

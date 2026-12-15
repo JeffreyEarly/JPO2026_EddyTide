@@ -1,6 +1,6 @@
 # Manuscript changes for modes 1–10 with WVM 4.4.1
 
-This checklist covers the two 600-day constant-stratification runs and the 1,200-day exponential-stratification run on `experiment/wvm4-mode-one`. Line numbers refer to `Final_version/Manuscript_revision_tracked.tex` and `Final_version/Supplemental_material.tex` at Overleaf revision `758284a` (15 December 2026). [MANUSCRIPT_CHANGES.md](MANUSCRIPT_CHANGES.md) covers the archived modes 2–11 runs.
+This checklist covers the two 600-day constant-stratification runs and the 1,200-day exponential-stratification run on `main`. Line numbers refer to `Final_version/Manuscript_revision_tracked.tex` and `Final_version/Supplemental_material.tex` at Overleaf revision `758284a` (15 December 2026). [MANUSCRIPT_CHANGES.md](MANUSCRIPT_CHANGES.md) covers the archived modes 2–11 runs.
 
 **The main conclusion holds for both constant-stratification runs.** Geostrophic self-interactions dominate the conversion of potential to kinetic energy. The two runs have similar instability timing. In the exponential run, Phase II starts **141.5 days later** than in the unforced constant-stratification run. Figure S3 shows a similar conversion, but it does not measure wave–eddy energy exchange.
 
