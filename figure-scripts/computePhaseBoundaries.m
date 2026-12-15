@@ -1,23 +1,27 @@
-function [t_phaseII, t_phaseIII] = computePhaseBoundaries(wvd)
+function [t_phaseII, t_phaseIII] = computePhaseBoundaries(source,KE_g)
 % Locate the rapid conversion phase from 24-hour geostrophic KE growth.
 %
 % Assign each rate to the midpoint of its window. The first rate above
 % 10% of peak growth starts Phase II. Only a drop below that threshold
 % after the peak starts Phase III.
 %
-% - Declaration: [t_phaseII,t_phaseIII] = computePhaseBoundaries(wvd)
-% - Parameter wvd: diagnostics for one simulation
+% - Declaration: [t_phaseII,t_phaseIII] = computePhaseBoundaries(source,KE_g)
+% - Parameter source: diagnostics for one simulation or sample times in seconds
+% - Parameter KE_g: geostrophic kinetic energy, supplied only with sample times
 % - Returns t_phaseII: start of Phase II in seconds
 % - Returns t_phaseIII: start of Phase III in seconds
-if endsWith(wvd.wvpath,"bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy-shift-50.nc")
-    % The archived shifted-beam comparison uses its original control dates.
-    t_phaseII = 289.125 * 86400;
-    t_phaseIII = 465.375 * 86400;
-    return
+if nargin == 1
+    if endsWith(source.wvpath,"bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy-shift-50.nc")
+        % The archived shifted-beam comparison uses its original control dates.
+        t_phaseII = 289.125 * 86400;
+        t_phaseIII = 465.375 * 86400;
+        return
+    end
+    t = source.t_diag(:);
+    KE_g = source.diagfile.readVariables("KE_g");
+else
+    t = source(:);
 end
-
-t = wvd.t_diag(:);
-KE_g = wvd.diagfile.readVariables("KE_g");
 KE_g = KE_g(:);
 if numel(KE_g) ~= numel(t) || any(~isfinite(KE_g))
     error("JPO2026:InvalidKineticEnergy","Expected one finite KE_g value per diagnostic time.")

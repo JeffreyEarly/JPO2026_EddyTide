@@ -4,8 +4,8 @@ function MakeAllFigures(options)
 % The two LaTeX tabular environments are saved in Tables.tex alongside the figures.
 %
 % - Declaration: MakeAllFigures(options)
-% - Parameter figureDataDir: folder containing model output and diagnostics, default `model-output/v4.4.1-mode-one`
-% - Parameter figureFolder: output folder for figures, default `figures-unforced/v4.4.1-mode-one`
+% - Parameter figureDataDir: folder containing model output and diagnostics, default `model-output`
+% - Parameter figureFolder: output folder for figures, default `figures-unforced`
 arguments (Input)
     options.figureDataDir (1,1) string = defaultFigureDataDir()
     options.figureFolder (1,1) string = defaultFigureFolder()
@@ -40,10 +40,10 @@ end
 
 function figureDataDir = defaultFigureDataDir()
 [scriptFolder,~,~] = fileparts(mfilename("fullpath"));
-figureDataDir = string(fullfile(fileparts(scriptFolder),"model-output","v4.4.1-mode-one"));
+figureDataDir = string(fullfile(fileparts(scriptFolder),"model-output"));
 end
 
 function figureFolder = defaultFigureFolder()
 [scriptFolder,~,~] = fileparts(mfilename("fullpath"));
-figureFolder = string(fullfile(fileparts(scriptFolder),"figures-unforced","v4.4.1-mode-one"));
+figureFolder = string(fullfile(fileparts(scriptFolder),"figures-unforced"));
 end

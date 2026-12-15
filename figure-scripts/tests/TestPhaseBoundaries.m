@@ -8,6 +8,8 @@ function testSlidingGrowthAndPostPeakCrossing(testCase)
 wvd = diagnostics(86400*[30 30 30 30 31 32 30 40 32 32 10]);
 [startTime,endTime] = computePhaseBoundaries(wvd);
 verifyEqual(testCase,[startTime endTime]/86400,[0.75 1.75])
+[rawStart,rawEnd] = computePhaseBoundaries(wvd.t_diag,wvd.diagfile.readVariables("KE_g"));
+verifyEqual(testCase,[rawStart rawEnd],[startTime endTime])
 end
 
 function testMissingSample(testCase)

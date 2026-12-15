@@ -6,7 +6,7 @@ function diagnosticsFiles = CreateEddyTideDiagnostics(options)
 % manuscript outputs produced by `EddyTideSimulationMinimal`.
 %
 % - Declaration: diagnosticsFiles = CreateEddyTideDiagnostics(options)
-% - Parameter outputDirectory: folder containing model output, default `model-output/v4.4.1-mode-one`
+% - Parameter outputDirectory: folder containing model output, default `model-output`
 % - Parameter includeShiftedRun: also process the unforced half-wavelength shift experiment, default `false`
 % - Returns diagnosticsFiles: generated diagnostics NetCDF file paths
 arguments (Input)
@@ -40,5 +40,5 @@ end
 
 function outputDirectory = defaultOutputDirectory()
 [scriptFolder,~,~] = fileparts(mfilename("fullpath"));
-outputDirectory = string(fullfile(fileparts(scriptFolder),"model-output","v4.4.1-mode-one"));
+outputDirectory = string(fullfile(fileparts(scriptFolder),"model-output"));
 end

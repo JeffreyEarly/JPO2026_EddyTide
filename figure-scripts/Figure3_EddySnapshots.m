@@ -7,8 +7,11 @@ y = (wvt.y-mean(wvt.y))/1e3;
 
 ci = (-50:50)./50*.15;
 
-incrementsPerDay = round(86400/wvd.t_diag(2));
-Times = incrementsPerDay*(maxDays/4)*(0:4)+1;
+snapshotDays = [0 200 300 400 600];
+[hasSnapshot,timeIndices] = ismember(snapshotDays*86400,wvd.t_wv);
+if ~all(hasSnapshot)
+    error("JPO2026:MissingSnapshot","Figure 3 requires model output for the missing days %s.",mat2str(snapshotDays(~hasSnapshot)))
+end
 fig = figure(WindowStyle="normal");
 set(fig,'Units','inches')
 figureSize = [12 6.8];
@@ -27,8 +30,7 @@ for j=1:3
         yPosition = (bottomInches + (3-j)*(tileInches + gapInches))/figureSize(2);
         axisPositions(j,i,:) = [xPosition yPosition tileInches/figureSize(1) tileInches/figureSize(2)];
         axs(j,i) = axes(fig,Position=squeeze(axisPositions(j,i,:))');
-        iTime = Times(i);
-        wvd.iTime = iTime;
+        wvd.iTime = timeIndices(i);
         switch j
             case 1 
                 zeta=wvt.zeta_z(:,:,end);
@@ -49,7 +51,7 @@ for j=1:3
             hc.Label.Interpreter = 'latex';
         end
         if j==2
-            text(50,300,['t = ' int2str(wvd.t_wv(Times(i))/86400) ' days']);
+            text(50,300,['t = ' int2str(snapshotDays(i)) ' days']);
         end
         colormap(divergingcolormap)
         xticks(-400:100:400),yticks(-400:100:400)

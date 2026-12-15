@@ -74,7 +74,7 @@ From the repository root, run each request in the shell. Each command appends to
 
 ```shell
 runner=.dependencies/wvm-v4.4.1/.compiled-backend-cache/runtime-build/wave-vortex-run
-out=model-output/v4.4.1-mode-one
+out=model-output
 "$runner" --request "$out/bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy.json"
 "$runner" --request "$out/bottom-generated-tide-forced-const-N-5cms-wave-10cms-eddy.json"
 ```
@@ -87,9 +87,33 @@ CreateEddyTideDiagnostics()
 MakeAllFigures()
 ```
 
-The experiment outputs are in `model-output/v4.4.1-mode-one` and `figures-unforced/v4.4.1-mode-one`. Pass the new NetCDF path explicitly to the movie scripts.
+All simulations share `model-output/`. Figures and tables go in `figures-unforced/`.
 
 `MakeAllFigures` saves both RMS flux tables in `Tables.tex` alongside the nine figures. Phase boundaries use 24-hour geostrophic kinetic energy growth evaluated every six hours. See the [mode-1 manuscript checklist](MANUSCRIPT_CHANGES_MODE1.md) for the phase dates and corresponding edits.
+
+### Exponential stratification (Figure S3)
+
+The unforced nonhydrostatic case uses a 4,000 m depth and $N(z) = (6\pi/3600)\exp(z/1300)$ with $z$ in meters and $N$ in radians per second. Four mode-1 M2 wavelengths give a 587.49 km square on a 256 × 256 × 28 grid. The same 10 cm/s eddy and 5 cm/s initial tide evolve for 1,200 days. Allow about 45 GiB for the six-hourly output.
+
+Prepare the initial state in MATLAB.
+
+```matlab
+addpath("simulation-scripts")
+EddyTideSimulationMinimal(stratification="exponential",prepareForCpp=true)
+```
+
+Run the C++ request from the repository root.
+
+```shell
+.dependencies/wvm-v4.4.1/.compiled-backend-cache/runtime-build/wave-vortex-run --request model-output/eddy-tide-exponential.json
+```
+
+After completion, run the separate [Figure S3 script](figure-scripts/Figure_S3.m) in MATLAB. It reads the model output directly and writes `figures-unforced/Figure_S3.png`, its preview and time series.
+
+```matlab
+addpath("figure-scripts")
+Figure_S3
+```
 
 ## Simulation movie
 
