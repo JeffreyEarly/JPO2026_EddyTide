@@ -64,6 +64,10 @@ end
 
 axisPosition = squeeze(axisPositions(2,1,:))';
 set(axs(2,1),"Position",axisPosition)
-set(hc,"Position",[axisPosition(1)+0.01 axisPosition(2)+0.02 axisPosition(3)-0.02 0.035])
+set(hc,"Position",[axisPosition(1)+0.01 axisPosition(2)+0.012 axisPosition(3)-0.02 0.021])
+hc.AxisLocation = 'in';
+hc.FontSize = 8;
+hc.Ticks = -0.1:0.05:0.1;
+drawnow
 
 exportgraphics(gcf,figureFolder + "/" + "Figure3_EddySnapShots.png",Resolution=500)

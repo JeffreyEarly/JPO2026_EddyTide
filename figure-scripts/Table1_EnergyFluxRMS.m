@@ -19,9 +19,6 @@ scalar_val = @(a) sqrt(mean(a(:).^2)); % root-mean-square
 % scalar_val = @(a) max(abs(a(:))); % maximum magnitude
 % scalar_val = @(a) mean(abs(a(:))); % mean magnitude
 
-latexSci = @(x) sprintf('$%.1f \\cdot 10^{%d}$', ...
-    x ./ 10.^floor(log10(abs(x))), floor(log10(abs(x))));
-
 inertial_flux_names = ["ggg","ggw","ggw_tx","wwg_tx"];
 inertial_flux_fancy_names = ["ggg-cascade","ggw-cascade","ggw-transfer","wwg-transfer"];
 tableString = "\begin{tabular}{r|ccc}" + newline;
@@ -43,9 +40,15 @@ for iFlux=1:length(inertial_flux_names)
     a = filter_phaseIII(flux)/wvd.flux_scale;
     flux_rms = scalar_val(a);
     tableString = tableString + string(latexSci(flux_rms));
-    tableString = tableString + " \\ " + newline;
+    tableString = tableString + " \\" + newline;
 end
 tableString = tableString + "\hline" + newline;
 tableString = tableString + "\end{tabular}";
 
 disp(tableString)
+
+function value = latexSci(x)
+% Round before splitting so a mantissa of 9.97 becomes 1.0 at the next power.
+parts = split(compose("%.1e",x),"e");
+value = sprintf('$%s \\cdot 10^{%d}$',parts(1),str2double(parts(2)));
+end

@@ -30,7 +30,7 @@ hleg=legend('Total Energy $\mathcal{E}$','Wave Energy $\mathcal{E}_w$',...
     'Geostrophic Energy $\mathcal{E}_g$',...
     'Geostrophic Kinetic $\mathcal{K}_g$',...
     'Geostrophic Potential $\mathcal{P}_g$',...
-    'Location','Northwest','NumColumns', 2);
+    'Location','northoutside','NumColumns', 2);
 if strcmp(simul_type,"Unforced")
     ylim([0 1.4])
 elseif strcmp(simul_type,"Forced")
@@ -45,11 +45,13 @@ xlim([0 maxDays])
 h = xline(t_phaseII/86400,":",Color=0.7*[1 1 1],LineWidth=1); h.Annotation.LegendInformation.IconDisplayStyle = 'off';
 h = xline(t_phaseIII/86400,":",Color=0.7*[1 1 1],LineWidth=1); h.Annotation.LegendInformation.IconDisplayStyle = 'off';
 
-text(t(1)+(t_phaseII/86400-t(1))/2,1.1,'Phase I','color',0.7*[1 1 1])
-text((t_phaseII+(t_phaseIII-t_phaseII)/4)/86400,1.1,'Phase II','color',0.7*[1 1 1])
-text((t_phaseIII/86400+(maxDays-t_phaseIII/86400)/7),1.1,'Phase III','color',0.7*[1 1 1])
-
+phaseEdges = [0 t_phaseII/86400 t_phaseIII/86400 maxDays];
+labels = ["Phase I","Phase II","Phase III"];
+for iPhase = 1:3
+    text(mean(phaseEdges(iPhase:iPhase+1)),1.86,labels(iPhase),HorizontalAlignment="center",Color=0.45*[1 1 1])
+end
 
 set(gcf,'Units','inches')
-set(gcf,'Position',[1 1 5 3.34])
+set(gcf,'Position',[1 1 5 3.9])
+drawnow
 exportgraphics(gcf,figureFolder + "/" + "Figure9_EnergyTimeSeries_a_"+simul_type+".png",Resolution=500)

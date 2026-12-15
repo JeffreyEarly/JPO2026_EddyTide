@@ -1,21 +1,45 @@
 function [t_phaseII, t_phaseIII] = computePhaseBoundaries(wvd)
+% Locate the rapid conversion phase from 24-hour geostrophic KE growth.
+%
+% Assign each rate to the midpoint of its window. The first rate above
+% 10% of peak growth starts Phase II. Only a drop below that threshold
+% after the peak starts Phase III.
+%
+% - Declaration: [t_phaseII,t_phaseIII] = computePhaseBoundaries(wvd)
+% - Parameter wvd: diagnostics for one simulation
+% - Returns t_phaseII: start of Phase II in seconds
+% - Returns t_phaseIII: start of Phase III in seconds
 if endsWith(wvd.wvpath,"bottom-generated-tide-unforced-const-N-5cms-wave-10cms-eddy-shift-50.nc")
-    % Use the control-run boundaries for a like-for-like phase comparison.
+    % The archived shifted-beam comparison uses its original control dates.
     t_phaseII = 289.125 * 86400;
     t_phaseIII = 465.375 * 86400;
     return
 end
 
-[PE_g,E_mda] = wvd.diagfile.readVariables('PE_g','E_mda');
-PE_g = PE_g + E_mda;
+t = wvd.t_diag(:);
+KE_g = wvd.diagfile.readVariables("KE_g");
+KE_g = KE_g(:);
+if numel(KE_g) ~= numel(t) || any(~isfinite(KE_g))
+    error("JPO2026:InvalidKineticEnergy","Expected one finite KE_g value per diagnostic time.")
+end
 
-% these should be first-order differenced, so the cumsum returns the
-% correct total energy
-t = wvd.t_diag;
-t_diff = t(2:end) - (t(2)-t(1))/2;
-dPE_g = diff(PE_g)./diff(t);
-
-[maxflux,imaxflux] = max(abs(dPE_g));
-t_phaseII = t_diff(find(dPE_g<-0.1*maxflux,1,'first'));
-t_phaseIII = t_diff(find(dPE_g>-0.1*maxflux & t_diff>t_diff(imaxflux),1,'first'));
+% Advance by one saved record (six hours in the manuscript runs).
+day = 86400;
+dt = diff(t);
+if isempty(dt) || dt(1) <= 0 || any(dt ~= dt(1)) || mod(day,dt(1)) ~= 0
+    error("JPO2026:InvalidPhaseTimes","Use equally spaced diagnostics with a time step that divides 24 hours.")
+end
+span = day/dt(1);
+midpoint = (t(1:end-span) + t(1+span:end))/2;
+growth = (KE_g(1+span:end) - KE_g(1:end-span))/day;
+[peak,iPeak] = max(growth);
+if isempty(peak) || peak <= 0
+    error("JPO2026:NoKineticEnergyGrowth","No positive 24-hour geostrophic kinetic energy growth was found.")
+end
+threshold = 0.1*peak;
+t_phaseII = midpoint(find(growth > threshold,1));
+t_phaseIII = midpoint(find(midpoint > midpoint(iPeak) & growth < threshold,1));
+if isempty(t_phaseIII)
+    error("JPO2026:MissingPhaseIII","Growth never fell below 10 percent of its peak after the maximum. Check the diagnostic duration.")
+end
 end

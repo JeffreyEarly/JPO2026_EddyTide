@@ -43,15 +43,13 @@ ylabel('Normalized Energy')
 text(maxDays-30,0.07,'(a)')
 
 axs(2) = nexttile(tl);
-hl = plot(t,Z_apv./Z_apv(1), 'LineWidth', 2);
-legend(hl,'Potential Enstrophy $\mathcal{Y}$','Location','Southwest')
+enstrophyLine = plot(t,Z_apv./Z_apv(1), 'LineWidth', 2);
 ylim([0.61 1.025]),ylabel('Normalized Enstrophy')
 text(maxDays-30,0.63,'(b)')
 
 axs(3) = nexttile(tl);
 if strcmp(simul_type,"Unforced")
-    hl = plot(t,shear_g./shear_g(1),'Color',[0.9290    0.6940    0.1250], 'LineWidth', 2);
-    legend('Geostrophic Squared Vertical Shear','Location','Northwest')
+    shearLine = plot(t,shear_g./shear_g(1),'Color',[0.9290    0.6940    0.1250], 'LineWidth', 2);
     ylim([0.8 3])
     text(maxDays-30,0.9,'(c)')
 elseif strcmp(simul_type,"Forced")
@@ -80,4 +78,9 @@ end
 
 set(gcf,'Units','inches')
 set(gcf,'Position',[1 1 5 10])
+legend(axs(2),enstrophyLine,'Potential Enstrophy $\mathcal{Z}$','Location','Southwest')
+if strcmp(simul_type,"Unforced")
+    legend(axs(3),shearLine,'Geostrophic Squared Vertical Shear','Location','Northwest')
+end
+drawnow
 exportgraphics(gcf,figureFolder + "/" + "Figure4_EnergyTimeSeries.png",Resolution=500)

@@ -1,5 +1,7 @@
 function MakeAllFigures(options)
-% Build all manuscript figures and print both RMS flux tables.
+% Build all manuscript figures and print and save both RMS flux tables.
+%
+% The two LaTeX tabular environments are saved in Tables.tex alongside the figures.
 %
 % - Declaration: MakeAllFigures(options)
 % - Parameter figureDataDir: folder containing model output and diagnostics, default `model-output/v4.4.1-mode-one`
@@ -10,7 +12,7 @@ arguments (Input)
 end
 
 figureDataDir = options.figureDataDir; %#ok<NASGU>
-figureFolder = options.figureFolder; %#ok<NASGU>
+figureFolder = options.figureFolder;
 
 Figure1_EddySchematic
 Figure2_TidalForcingScatter_IntFreq
@@ -24,12 +26,15 @@ Figure8_FluxSpectra
 figureSimulationType = "Unforced";
 disp("Table 1 (" + figureSimulationType + ")")
 Table1_EnergyFluxRMS
+unforcedTable = tableString;
 
 Figure9_EnergyTimeSeries_a
 
 figureSimulationType = "Forced";
 disp("Table 2 (" + figureSimulationType + ")")
 Table1_EnergyFluxRMS
+tables = ["% Table 1 (Unforced) | GM/yr"; unforcedTable; ""; "% Table 2 (Forced) | GM/yr"; tableString];
+writelines(tables,fullfile(figureFolder,"Tables.tex"))
 
 end
 
