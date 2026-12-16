@@ -77,11 +77,11 @@ lat = (wvt.y-mean(wvt.y))/1e3;
 
 UV_g = sqrt(u_g.^2+v_g.^2);
 
-% Surface intrinsic frequency for the three highest forced modes.
+% For the Ap phase k*x + l*y + Omega*t, the Doppler terms enter with a plus sign.
 intrinsicFrequency = zeros(wvt.Nx,wvt.Ny,3);
 for iMode = 1:3
     idx = forcedIndices(iMode);
-    intrinsicFrequency(:,:,iMode) = (wvt.Omega(idx) - wvt.K(idx)*u_g(:,:,end) - wvt.L(idx)*v_g(:,:,end))/wvt.f;
+    intrinsicFrequency(:,:,iMode) = (wvt.Omega(idx) + wvt.K(idx)*u_g(:,:,end) + wvt.L(idx)*v_g(:,:,end))/wvt.f;
 end
 
 pcolor(lon,lat,intrinsicFrequency(:,:,1)');

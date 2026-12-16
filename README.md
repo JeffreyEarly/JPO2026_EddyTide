@@ -8,7 +8,7 @@ The [archived modes 2–11 workflow](https://github.com/JeffreyEarly/JPO2026_Edd
 
 ## Installation
 
-After you clone this repository, you will need to install the [WaveVortexModel](https://wavevortexmodel.org) and the [WaveVortexModel Diagnostics](https://energy-pathways-group.github.io/wave-vortex-model-diagnostics/) Matlab packages.
+Use MATLAB R2025b or newer to install the [WaveVortexModel](https://wavevortexmodel.org) and [WaveVortexModel Diagnostics](https://energy-pathways-group.github.io/wave-vortex-model-diagnostics/) packages.
 
 You must first install the [OceanKit](https://github.com/JeffreyEarly/OceanKit) package manager repository, then install the package versions for this experiment:
 
@@ -57,7 +57,7 @@ The script installs the pinned packages in a temporary MATLAB environment, check
 
 Use MATLAB to initialize the two 256 × 256 × 30 nonhydrostatic cases. Both start with the same tide and eddy. Only the forced case maintains the ten tidal amplitudes. The native C++ runner integrates each case to day 600 with six-hour snapshots. Allow about 47 GiB for the pair before diagnostics.
 
-On Apple silicon, build the matching native runner from the repository root with CMake and the Xcode command-line tools installed.
+On Apple silicon, install the Xcode command-line tools, CMake 3.20 or newer, and the NetCDF C library. CMake must be able to find NetCDF through its package configuration or `pkg-config`. Build the matching native runner from the repository root.
 
 ```shell
 git clone --branch v4.4.1 --single-branch https://github.com/JeffreyEarly/wave-vortex-model.git .dependencies/wvm-v4.4.1
@@ -91,7 +91,7 @@ MakeAllFigures()
 
 All simulations share `model-output/`. Figures and tables go in `figures-unforced/`.
 
-`MakeAllFigures` saves both RMS flux tables in `Tables.tex` alongside the nine figures. Phase boundaries use 24-hour geostrophic kinetic energy growth evaluated every six hours. See the [current manuscript checklist](MANUSCRIPT_CHANGES_MODE1.md) for the phase dates and corresponding edits.
+`MakeAllFigures` saves both RMS flux tables in `Tables.tex` alongside the nine figures. Phase boundaries use 24-hour geostrophic kinetic energy growth evaluated every six hours.
 
 ### Exponential stratification (Figure S3)
 
@@ -133,3 +133,7 @@ The movies and their metadata go in `movies/`. The poster frames go in `figures-
 ### General cutaway renderer
 
 See [movie-scripts](movie-scripts/README.md) for the 3D cutaway movie of vertical vorticity. After adding `movie-scripts` to the MATLAB path, run `MakeEddyTideCutawayMovie(smoothingKm=30,frameRate=30)` for the full unforced simulation or `MakeEddyTideCutawayFrame(day=400)` for one still. The movie uses the same 30 km tracking filter as Video S2. The general renderer defaults to separate wave and geostrophic palettes, soft lighting, Optima typography, continuous anticyclonic tracking, and fixed color ranges of ±0.08 and ±0.12, respectively. The default `outputStride=2` selects 1,201 snapshots at 12-hour intervals, producing a 40.033-second 1920 × 1080 H.264 movie at 30 fps and Quality 95. For final movies, use `outputFormat="png",resolutionScale=2,outputFolder="movie-frames/eddy-tide-sequence-4k"` to render numbered 3840 × 2160 PNGs, then encode in Image2Movie with HEVC, High quality, and 30 fps. Keep the direct MATLAB MP4 path for previews. Current PNGs contain 8 bits per color channel. HEVC Main10 cannot recover precision absent from those source frames. The 12-hour cadence emphasizes eddy evolution and can alias tidal motion. See the [production workflow](movie-scripts/README.md#production-workflow-4k-png-frames-and-image2movie) for commands, metadata, and sampling guidance.
+
+## License
+
+This repository is licensed under the [Creative Commons Attribution 4.0 International License (CC BY 4.0)](LICENSE).
